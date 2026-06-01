@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Món quà bất ngờ dành cho em</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: #1a1a1a;
+            color: #ff8da1;
+            font-family: 'Quicksand', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* --- Màn hình chờ (Hộp quà) --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #1a1a1a;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+
+        .gift-box {
+            font-size: 80px;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+            transition: transform 0.3s;
+        }
+
+        .gift-box:hover { transform: scale(1.2); }
+        
+        .open-text {
+            margin-top: 20px;
+            font-size: 18px;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        /* --- Slide lời chúc --- */
+        #slide-container {
+            display: none; /* Ẩn đi lúc đầu */
+            width: 80%;
+            max-width: 700px;
+            z-index: 10;
+        }
+
+        .slide {
+            display: none;
+            font-family: 'Dancing Script', cursive;
+            font-size: 32px;
+            line-height: 1.6;
+            animation: fadeIn 2s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Hiệu ứng trái tim bay --- */
+        .heart {
+            position: absolute;
+            color: rgba(255, 141, 161, 0.4);
+            font-size: 20px;
+            user-select: none;
+            pointer-events: none;
+            animation: floatUp 5s linear forwards;
+        }
+
+        @keyframes floatUp {
+            to { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Ẩn trình phát YouTube */
+        #youtube-player { position: absolute; top: -100px; left: -100px; width: 1px; height: 1px; }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen" onclick="startGift()">
+        <div class="gift-box">🎁</div>
+<p class="open-text">Em có một món quà, chạm để mở nhé!</p>
+    </div>
+
+    <div id="slide-container">
+        <div class="slide">Chúc em một ngày 1/6 thật vui, thật nhẹ nhàng. ✨</div>
+        <div class="slide">Dù em không còn là “trẻ con” nữa, nhưng với anh, em vẫn luôn là người anh muốn bảo vệ và chiều chuộng nhiều nhất.</div>
+        <div class="slide">Cảm ơn em vì đã xuất hiện, làm những ngày bình thường của anh trở nên đặc biệt hơn. 💖</div>
+        <div class="slide">Hy vọng em sẽ luôn cười nhiều như lúc ở cạnh anh.</div>
+        <div class="slide">Anh yêu em rất nhiều! ❤️</div>
+    </div>
+
+    <div id="youtube-player"></div>
+
+    <script>
+        // Lời chúc: Cấu hình thời gian hiển thị mỗi slide (mili giây)
+        const slideDelay = 5000; 
+
+        // Khởi tạo YouTube API
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                videoId: 'FN7ALfpGxiI',
+                playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': 'FN7ALfpGxiI' }
+            });
+        }
+
+        // Bắt đầu mở quà
+        function startGift() {
+            // Ẩn màn hình chờ
+            document.getElementById('welcome-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcome-screen').style.display = 'none';
+                document.getElementById('slide-container').style.display = 'block';
+                
+                // Phát nhạc
+                if(player) player.playVideo();
+
+                // Chạy slide
+                runSlides();
+                
+                // Tạo hiệu ứng trái tim liên tục
+                setInterval(createHeart, 400);
+            }, 1000);
+        }
+
+        // Logic chạy slide
+        function runSlides() {
+            const slides = document.querySelectorAll('.slide');
+            let currentSlide = 0;
+
+            function showNextSlide() {
+                if (currentSlide < slides.length) {
+                    // Ẩn các slide trước đó nếu muốn (ở đây mình ẩn slide cũ để hiện slide mới)
+                    slides.forEach(s => s.style.display = 'none');
+                    
+                    slides[currentSlide].style.display = 'block';
+                    currentSlide++;
+                    setTimeout(showNextSlide, slideDelay);
+                } else {
+                    // Khi hết slide, hiển thị lại slide cuối cùng (Anh yêu em)
+                    slides[slides.length - 1].style.display = 'block';
+                }
+}
+            showNextSlide();
+        }
+
+        // Hiệu ứng trái tim bay lãng mạn
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.duration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+    </script>
+</body>
+</html>
